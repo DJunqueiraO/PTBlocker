@@ -1,8 +1,81 @@
 (() => {
-  const BLOCKED_CHANNELS = new Map([
-    ["@ptbrasil", ["partido dos trabalhadores", "pt - partido dos trabalhadores"]],
-    ["@nelsondonascimentooficial", ["nelson do nascimento"]]
+  const BLOCKED_CHANNELS = new Set([
+    "@ptbrasil",
+    "@lulaoficial",
+    "@nelsondonascimentooficial",
+    "@ptnacamara",
+    "@canaldaresistencia13",
+    "@andrejanonesmg",
+    "@fundacaoperseuabramo",
+    "@meteorobrasil",
+    "@brasil247",
+    "@jonesmanoel",
+    "@gleisihoffmannpt",
+    "@lidptsenado",
+    "@teseonze",
+    "@temperodrag",
+    "@andreagoncalves",
+    "@tvt",
+    "@midianinja",
+    "@brasildefato",
+    "@revistaforum",
+    "@cartacapital",
+    "@operamundi",
+    "@dcmonline",
+    "@jornalistaslivres",
+    "@outraspalavras",
+    "@lemondediplomatiquebrasil",
+    "@institutolula",
+    "@cutbrasil",
+    "@mstoficial",
+    "@pcdob",
+    "@psoloficial",
+    "@redesustentabilidade",
+    "@guilhermeboulos",
+    "@erikahilton",
+    "@soniaguajajara",
+    "@aniellafranco",
+    "@marciomacedo",
+    "@paulopimenta",
+    "@jandirafeghali",
+    "@lindberghfarias",
+    "@humbertocosta",
+    "@jaqueswagner",
+    "@ruicosta",
+    "@fernandohaddad",
+    "@aloiziomercadante",
+    "@dilmarousseff",
+    "@ptsaopaulo",
+    "@ptrj",
+    "@ptminas",
+    "@ptbahia",
+    "@ptpernambuco",
+    "@ptceara",
+    "@ptparana",
+    "@ptriograndedosul",
+    "@canaldopt",
+    "@resistenciapt",
+    "@militanciapt",
+    "@lulalivre",
+    "@forabolsonaro",
+    "@democraciaja",
+    "@povocomlula",
+    "@exercitodolula",
+    "@iclnoticias",
+    "@institutoconhecimentoliberta",
+    "@eduardomoreira",
+    "@redetvt",
+    "@movimentosemterra",
+    "@midialivre",
+    "@tvptsaopaulo",
+    "@enfptoficial"
   ]);
+  const BLOCKED_SHELF_NAMES = [
+    "pt - partido dos trabalhadores",
+    "partido dos trabalhadores",
+    "instituto conhecimento liberta",
+    "icl notícias"
+  ];
   const CARD_SELECTOR = [
     "ytd-rich-item-renderer",
     "ytd-video-renderer",
@@ -47,17 +120,22 @@
     const headings = shelf.querySelectorAll("#title, #title-text, h2");
     const text = normalizeText(Array.from(headings, (heading) => heading.textContent).join(" "));
 
-    return Array.from(BLOCKED_CHANNELS.values())
-      .flat()
-      .some((alias) => text.includes(normalizeText(alias)));
+    return BLOCKED_SHELF_NAMES.some((name) => {
+      const normalizedName = normalizeText(name);
+      return text.includes(`canal ${normalizedName}`) || text === normalizedName;
+    });
   }
 
   function removeBlockedCards(cards) {
     for (const card of cards) {
       if (!card.isConnected) continue;
 
-      const isBlockedShelf = card.matches("ytd-shelf-renderer") && hasBlockedShelfTitle(card);
-      if (isBlockedShelf || hasBlockedChannelLink(card)) card.remove();
+      if (card.matches("ytd-shelf-renderer")) {
+        if (hasBlockedShelfTitle(card)) card.remove();
+        continue;
+      }
+
+      if (hasBlockedChannelLink(card)) card.remove();
     }
   }
 

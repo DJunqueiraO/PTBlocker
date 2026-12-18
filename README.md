@@ -1,8 +1,12 @@
 # PTBlocker
 
-Extensão para Chrome que remove da interface do YouTube vídeos e publicações associados aos canais [@ptbrasil](https://www.youtube.com/@ptbrasil) e [@NelsonDoNascimentoOficial](https://www.youtube.com/@NelsonDoNascimentoOficial), inclusive quando o conteúdo é carregado dinamicamente. Também remove prateleiras identificadas como pertencentes ao Partido dos Trabalhadores e oculta a página ao visitar diretamente um dos canais configurados.
+O algoritmo do YouTube continua recomendando vídeos e publicações do PT, mesmo depois de você tentar bloquear esses canais? Com o PTBlocker, você remove esse conteúdo da sua página e decide o que quer ver. Configure os canais que deseja bloquear; o controle do seu feed é seu.
 
-Para adicionar ou remover canais, edite o mapa `BLOCKED_CHANNELS` em `content.js`, usando o handle em letras minúsculas e, opcionalmente, nomes que possam aparecer nos títulos de prateleiras.
+Extensão para Chrome que remove da interface do YouTube vídeos e publicações associados aos handles configurados em `content.js`, inclusive quando o conteúdo é carregado dinamicamente. Também reconhece alguns títulos específicos de prateleiras e oculta o conteúdo ao visitar diretamente a página de um canal configurado.
+
+O bloqueio de cards é baseado no link exato do canal, não em palavras do título do vídeo. Prateleiras são removidas somente quando o cabeçalho corresponde a um nome completo explicitamente listado em `BLOCKED_SHELF_NAMES`. Abreviações genéricas como `ICL`, `PT`, `247`, `MST`, `CUT` e `TVT` não são usadas para identificar conteúdo por texto, para evitar falsos positivos.
+
+Para adicionar ou remover canais, edite o conjunto `BLOCKED_CHANNELS` em `content.js`, usando os handles do YouTube em letras minúsculas. Se necessário, adicione em `BLOCKED_SHELF_NAMES` somente nomes completos e específicos que apareçam nos cabeçalhos das prateleiras.
 
 ## Build e instalação
 
@@ -17,4 +21,4 @@ Para testar localmente:
 
 O ZIP é um pacote para distribuição ou envio à Chrome Web Store; para instalação local pelo modo de desenvolvedor, use a pasta descompactada. A geração dos ícones requer ImageMagick (`magick`), e a criação do ZIP requer Python 3.
 
-O bloqueio remove os elementos da página no seu navegador; não apaga vídeos nem publicações do YouTube. Alguns cards de Shorts não mostram o canal no HTML. Eles são bloqueados quando pertencem a uma prateleira identificável ou quando a página aberta é do canal; sem uma dessas referências, a extensão não consegue determinar a autoria do card apenas pelo trecho de HTML.
+Os handles `@iclnoticias` e `@institutoconhecimentoliberta` foram adicionados para cobrir os canais ICL Notícias e Instituto Conhecimento Liberta. O handle curto `@icl` foi removido: ele redireciona para o Instituto Católico de Liderança e poderia ocultar um canal não relacionado. O bloqueio remove elementos somente da página no seu navegador; não apaga vídeos nem publicações do YouTube. Alguns cards de Shorts não expõem o canal autor no HTML e, sem link ou cabeçalho identificável, não é possível determinar sua autoria com segurança.
