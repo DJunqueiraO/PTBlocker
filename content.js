@@ -63,6 +63,7 @@
     "@povocomlula",
     "@exercitodolula",
     "@iclnoticias",
+    "@lucianimarcondes",
     "@institutoconhecimentoliberta",
     "@eduardomoreira",
     "@redetvt",
