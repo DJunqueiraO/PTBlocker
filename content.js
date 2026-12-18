@@ -17,6 +17,7 @@
     "@andreagoncalves",
     "@tvt",
     "@midianinja",
+    "@midianinja-p1k",
     "@brasildefato",
     "@revistaforum",
     "@cartacapital",
