@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "PTBlocker",
+  "version": "1.1.0",
+  "description": "Remove do YouTube vídeos e publicações dos canais configurados.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*", "https://youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
