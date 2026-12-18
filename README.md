@@ -8,6 +8,8 @@ O bloqueio de cards é baseado no link exato do canal, não em palavras do títu
 
 Para adicionar ou remover canais, edite o conjunto `BLOCKED_CHANNELS` em `content.js`, usando os handles do YouTube em letras minúsculas. Se necessário, adicione em `BLOCKED_SHELF_NAMES` somente nomes completos e específicos que apareçam nos cabeçalhos das prateleiras.
 
+Também é possível gerenciar canais sem editar arquivos: abra a página do canal no YouTube, clique com o botão direito no ícone do PTBlocker e escolha **Adicionar canal atual ao PTBlocker** ou **Remover canal atual da lista de bloqueio**. Clicar normalmente no ícone não altera o bloqueio. As alterações ficam salvas localmente; ao remover um bloqueio, a página é recarregada para restaurar o conteúdo. O nome do canal é salvo quando disponível para ajudar a reconhecer prateleiras.
+
 ## Build e instalação
 
 Execute `./build.sh` na pasta do projeto. O script gera a extensão em `build/`, converte `assets/icon.svg` para os PNGs de ícone aceitos pelo Chrome e cria `build/PTBlocker.zip`.

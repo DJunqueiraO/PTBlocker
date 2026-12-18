@@ -1,12 +1,19 @@
 {
   "manifest_version": 3,
   "name": "PTBlocker",
-  "version": "1.3.0",
+  "version": "1.4.1",
   "description": "Remova recomendações e publicações dos canais configurados e escolha o que aparece no seu feed.",
+  "action": {
+    "default_title": "PTBlocker"
+  },
   "icons": {
     "16": "icons/icon-16.png",
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
+  },
+  "permissions": ["activeTab", "contextMenus", "storage"],
+  "background": {
+    "service_worker": "background.js"
   },
   "content_scripts": [
     {

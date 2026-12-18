@@ -15,7 +15,7 @@ if ! command -v python3 >/dev/null 2>&1; then
 fi
 
 mkdir -p "$BUILD_DIR"
-cp "$PROJECT_DIR/manifest.json" "$PROJECT_DIR/content.js" "$BUILD_DIR/"
+cp "$PROJECT_DIR/manifest.json" "$PROJECT_DIR/content.js" "$PROJECT_DIR/background.js" "$BUILD_DIR/"
 mkdir -p "$BUILD_DIR/icons"
 
 for size in 16 48 128; do
@@ -32,6 +32,7 @@ build_dir = Path(sys.argv[1])
 files = [
     build_dir / "manifest.json",
     build_dir / "content.js",
+    build_dir / "background.js",
     *sorted((build_dir / "icons").glob("*.png")),
 ]
 

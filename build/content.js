@@ -1,5 +1,5 @@
 (() => {
-  const BLOCKED_CHANNELS = new Set([
+  const DEFAULT_BLOCKED_CHANNELS = new Set([
     "@ptbrasil",
     "@lulaoficial",
     "@nelsondonascimentooficial",
@@ -71,12 +71,15 @@
     "@tvptsaopaulo",
     "@enfptoficial"
   ]);
-  const BLOCKED_SHELF_NAMES = [
-    "pt - partido dos trabalhadores",
-    "partido dos trabalhadores",
-    "instituto conhecimento liberta",
-    "icl notícias"
-  ];
+  const DEFAULT_SHELF_NAMES = new Map([
+    ["@ptbrasil", ["pt - partido dos trabalhadores", "partido dos trabalhadores"]],
+    ["@institutoconhecimentoliberta", ["instituto conhecimento liberta"]],
+    ["@iclnoticias", ["icl notícias"]]
+  ]);
+  const BLOCKED_CHANNELS = new Set();
+  const BLOCKED_SHELF_NAMES = new Set();
+  const CUSTOM_CHANNELS_KEY = "customChannels";
+  const UNBLOCKED_DEFAULT_CHANNELS_KEY = "unblockedDefaultChannels";
   const CARD_SELECTOR = [
     "ytd-rich-item-renderer",
     "ytd-video-renderer",
@@ -121,10 +124,37 @@
     const headings = shelf.querySelectorAll("#title, #title-text, h2");
     const text = normalizeText(Array.from(headings, (heading) => heading.textContent).join(" "));
 
-    return BLOCKED_SHELF_NAMES.some((name) => {
+    return Array.from(BLOCKED_SHELF_NAMES).some((name) => {
       const normalizedName = normalizeText(name);
       return text.includes(`canal ${normalizedName}`) || text === normalizedName;
     });
+  }
+
+  function applyChannelLists(channels = [], unblockedDefaults = []) {
+    BLOCKED_CHANNELS.clear();
+    BLOCKED_SHELF_NAMES.clear();
+
+    const unblocked = new Set(unblockedDefaults);
+    for (const handle of DEFAULT_BLOCKED_CHANNELS) {
+      if (unblocked.has(handle)) continue;
+      BLOCKED_CHANNELS.add(handle);
+      for (const name of DEFAULT_SHELF_NAMES.get(handle) || []) {
+        BLOCKED_SHELF_NAMES.add(name);
+      }
+    }
+
+    for (const channel of channels) {
+      if (typeof channel?.handle !== "string") continue;
+      const handle = channel.handle.toLowerCase();
+      if (!/^@[a-z0-9._-]+$/.test(handle)) continue;
+
+      BLOCKED_CHANNELS.add(handle);
+      if (typeof channel.name === "string" && channel.name.trim()) {
+        BLOCKED_SHELF_NAMES.add(channel.name.trim());
+      }
+    }
+
+    scanPage();
   }
 
   function removeBlockedCards(cards) {
@@ -188,5 +218,68 @@
 
   document.addEventListener("yt-navigate-finish", scanPage);
   window.addEventListener("popstate", scanPage);
-  scanPage();
+
+  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (!["PTBLOCKER_GET_CHANNEL_NAME", "PTBLOCKER_GET_CHANNEL_STATE"].includes(message?.type)) {
+      return;
+    }
+
+    const nameElement = document.querySelector(
+      "ytd-channel-name #text, #channel-name #text, #channel-name"
+    );
+    const metaTitle = document.querySelector('meta[property="og:title"]')?.content;
+    const rawName = nameElement?.textContent?.trim() || metaTitle || document.title;
+    const name = rawName.replace(/\s*-\s*YouTube\s*$/i, "").trim();
+    const channelName = name && name.toLowerCase() !== "youtube" ? name : "";
+
+    if (message?.type === "PTBLOCKER_GET_CHANNEL_NAME") {
+      sendResponse({ name: channelName });
+      return;
+    }
+
+    if (message?.type === "PTBLOCKER_GET_CHANNEL_STATE") {
+      const handle = blockedHandleFromPath(location.pathname) ||
+        location.pathname.match(/^\/(@[^/]+)(?:\/|$)/)?.[1]?.toLowerCase();
+      sendResponse({
+        handle: handle || "",
+        name: channelName,
+        blocked: Boolean(handle && BLOCKED_CHANNELS.has(handle))
+      });
+    }
+  });
+
+  chrome.storage.local.get([
+    CUSTOM_CHANNELS_KEY,
+    UNBLOCKED_DEFAULT_CHANNELS_KEY
+  ], (result) => {
+    if (chrome.runtime.lastError) {
+      console.error("PTBlocker: não foi possível carregar a lista de canais.", chrome.runtime.lastError.message);
+      applyChannelLists();
+      return;
+    }
+    applyChannelLists(
+      result[CUSTOM_CHANNELS_KEY],
+      result[UNBLOCKED_DEFAULT_CHANNELS_KEY]
+    );
+  });
+
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== "local") return;
+    if (!changes[CUSTOM_CHANNELS_KEY] && !changes[UNBLOCKED_DEFAULT_CHANNELS_KEY]) return;
+
+    chrome.storage.local.get([
+      CUSTOM_CHANNELS_KEY,
+      UNBLOCKED_DEFAULT_CHANNELS_KEY
+    ], (result) => {
+      if (chrome.runtime.lastError) {
+        console.error("PTBlocker: não foi possível atualizar a lista de canais.", chrome.runtime.lastError.message);
+        return;
+      }
+      applyChannelLists(
+        result[CUSTOM_CHANNELS_KEY],
+        result[UNBLOCKED_DEFAULT_CHANNELS_KEY]
+      );
+    });
+  });
+
 })();
