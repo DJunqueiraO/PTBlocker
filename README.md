@@ -2,7 +2,7 @@
 
 O algoritmo do YouTube continua recomendando vídeos e publicações do PT, mesmo depois de você tentar bloquear esses canais? Com o PTBlocker, você remove esse conteúdo da sua página e decide o que quer ver. Configure os canais que deseja bloquear; o controle do seu feed é seu.
 
-Extensão para Chrome que remove da interface do YouTube vídeos e publicações associados aos handles configurados em `content.js`, inclusive quando o conteúdo é carregado dinamicamente. Também reconhece alguns títulos específicos de prateleiras e oculta o conteúdo ao visitar diretamente a página de um canal configurado.
+Extensão para Chrome que remove da interface do YouTube vídeos e publicações associados aos handles configurados em `content.js`, inclusive no YouTube mobile (`m.youtube.com`) e quando o conteúdo é carregado dinamicamente. Também reconhece alguns títulos específicos de prateleiras e oculta o conteúdo ao visitar diretamente a página de um canal configurado.
 
 O bloqueio de cards é baseado no link exato do canal, não em palavras do título do vídeo. Prateleiras são removidas somente quando o cabeçalho corresponde a um nome completo explicitamente listado em `BLOCKED_SHELF_NAMES`. Abreviações genéricas como `ICL`, `PT`, `247`, `MST`, `CUT` e `TVT` não são usadas para identificar conteúdo por texto, para evitar falsos positivos.
 

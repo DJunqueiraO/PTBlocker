@@ -41,7 +41,8 @@ function getChannelHandle(urlString) {
     return null;
   }
 
-  if (!["youtube.com", "www.youtube.com"].includes(url.hostname)) return null;
+  const isYouTube = url.hostname === "youtube.com" || url.hostname.endsWith(".youtube.com");
+  if (!isYouTube) return null;
   return url.pathname.match(/^\/(@[^/]+)(?:\/|$)/)?.[1]?.toLowerCase() || null;
 }
 
